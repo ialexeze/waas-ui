@@ -1,0 +1,12 @@
+apiVersion: v2
+name: waas-ui
+description: The waas UI, every delivery on record. Pipelines write to it with an API key or their CI's OIDC token.
+type: application
+# Set to the release at packaging (make chart-ui): the chart, the image and
+# the CLI are one version.
+version: 0.0.0
+appVersion: dev
+home: https://github.com/ialexeze/waas-ui
+sources:
+  - https://github.com/ialexeze/waas-ui
+icon: https://raw.githubusercontent.com/ialexeze/waas-ui/main/assets/waas.svg
