@@ -1,6 +1,6 @@
 # The waas UI
 
-A page for the delivery records produced by [waas](https://github.com/intentd/waas). It shows what each environment runs now, deliveries per day, each service's history, and recent deliveries with their commit, image and run.
+A page for the delivery records produced by [waas](https://github.com/intentd/waas). It shows what each environment runs now, deliveries per day, the vulnerabilities an image scan reported, each service's history, and recent deliveries with their commit, image and run.
 
 The UI is one way to consume the records sent by `waas deliver`. After each delivery that changed something or failed, waas POSTs a JSON record to the endpoint configured in `waas.yaml` ([record format](https://github.com/intentd/waas/blob/main/docs/reference/environment.md#recording-deliveries)). The UI stores those records and makes them browsable. Any endpoint that accepts the POST can consume them; the UI is optional.
 

@@ -2,6 +2,23 @@
 
 export type Status = "success" | "failure" | "cancelled";
 
+export interface Vulnerability {
+  id: string;
+  package: string;
+  installed: string;
+  fixed?: string;
+  severity: string;
+  url?: string;
+}
+
+// Finding is what the policy's image scan found.
+export interface Finding {
+  rule: string;
+  on_violation: string;
+  message: string;
+  vulnerabilities?: Vulnerability[];
+}
+
 export interface Delivery {
   id: number;
   at: string;
@@ -18,6 +35,7 @@ export interface Delivery {
   run_id: string;
   triggered_by: string;
   written_by: string;
+  vulnerabilities?: Finding[];
 }
 
 export interface Day {

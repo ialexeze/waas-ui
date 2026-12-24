@@ -17,7 +17,10 @@ func rec(env, svc, status string, ago time.Duration) Record {
 	return Record{At: t0.Add(-ago), WrittenBy: "key:ci", Delivery: api.Delivery{
 		Environment: env, Service: svc, Status: status, Outcome: "built",
 		Duration: 90, Commit: "abcdef0", Author: "dev", Message: "Fix", RunURL: "https://ci/run/1",
-		ImageTag: "build-1-sha-abcdef0", RunID: "1", TriggeredBy: "dev"}}
+		ImageTag: "build-1-sha-abcdef0", RunID: "1", TriggeredBy: "dev",
+		Vulnerabilities: []api.Finding{{Rule: "image_scan", OnViolation: "warn", Message: "api: 1 known vulnerability",
+			Vulnerabilities: []api.Vulnerability{{ID: "CVE-2026-12345", Package: "lib", Installed: "1.2.0",
+				Fixed: "1.2.5", Severity: "CRITICAL", URL: "https://example.com/a"}}}}}}
 }
 
 // contract is what every Store does.

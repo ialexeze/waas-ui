@@ -14,6 +14,12 @@
   --good-text: #006c10;
   --critical-text: #b42324;
   --hatch: rgba(255, 255, 255, 0.55);
+  /* Severities: always with their name, never color alone. */
+  --sev-critical: #b42324;
+  --sev-high: #b54708;
+  --sev-medium: #7a5d00;
+  --sev-low: #1d5fbf;
+  --sev-unknown: #666666;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: 14px;
   line-height: 1.45;
@@ -33,6 +39,11 @@
     --good-text: #3ccf52;
     --critical-text: #ff7a7a;
     --hatch: rgba(0, 0, 0, 0.45);
+    --sev-critical: #ff7a7a;
+    --sev-high: #ff9f5a;
+    --sev-medium: #e8c547;
+    --sev-low: #79b0ff;
+    --sev-unknown: #9c9c9c;
   }
 }
 
@@ -382,4 +393,52 @@ a.button {
 a.button:hover {
   text-decoration: none;
   filter: brightness(1.08);
+}
+
+.sev {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.sev-CRITICAL {
+  color: var(--sev-critical);
+}
+.sev-HIGH {
+  color: var(--sev-high);
+}
+.sev-MEDIUM {
+  color: var(--sev-medium);
+}
+.sev-LOW {
+  color: var(--sev-low);
+}
+.sev-UNKNOWN {
+  color: var(--sev-unknown);
+}
+button.sevs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 190px;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+dialog {
+  width: min(900px, calc(100vw - 32px));
+  max-height: 80vh;
+  padding: 16px;
+  color: var(--text-primary);
+  background: var(--surface-1);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  white-space: normal;
+}
+dialog::backdrop {
+  background: rgba(0, 0, 0, 0.5);
 }
