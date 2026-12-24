@@ -91,6 +91,33 @@ func TestRecordPageBehindProxy(t *testing.T) {
 	assert.Equal(t, "https://waas.example.com/?environment=production&service=api+shop", rec.URL)
 }
 
+// A record's vulnerabilities are kept and listed, however long, and left
+// out of the summary.
+func TestRecord_Vulnerabilities(t *testing.T) {
+	srv := newServer(t, nil, nil)
+	vs := make([]api.Vulnerability, 2000)
+	for i := range vs {
+		vs[i] = api.Vulnerability{ID: "CVE-2026-12345", Package: "example-library", Installed: "1.2.0", Severity: "HIGH"}
+	}
+	sent := []api.Finding{{Rule: "image_scan", OnViolation: "deny", Message: "api: 2000 known vulnerabilities", Vulnerabilities: vs}}
+	b, err := json.Marshal(api.Delivery{Service: "api", Environment: "staging", Status: "failure", Vulnerabilities: sent})
+	require.NoError(t, err)
+	require.Greater(t, len(b), 64<<10)
+	code, body := do(t, "POST", srv.URL+api.Record, "good", string(b))
+	require.Equal(t, http.StatusCreated, code, body)
+
+	code, body = do(t, "GET", srv.URL+api.Deliveries, "", "")
+	require.Equal(t, http.StatusOK, code)
+	var list []store.Record
+	require.NoError(t, json.Unmarshal([]byte(body), &list))
+	require.Len(t, list, 1)
+	assert.Equal(t, sent, list[0].Vulnerabilities)
+
+	code, body = do(t, "GET", srv.URL+api.Summary, "", "")
+	require.Equal(t, http.StatusOK, code)
+	assert.NotContains(t, body, "CVE-2026-12345")
+}
+
 // What waas deliver sends is stored with who sent it, and read back.
 func TestRecordAndRead(t *testing.T) {
 	srv := newServer(t, nil, nil)

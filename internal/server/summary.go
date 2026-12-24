@@ -63,6 +63,8 @@ func Summarize(recs []store.Record) Summary {
 		svc := services[place]
 		if svc == nil {
 			svc = &Service{Environment: r.Environment, Service: r.Service, Last: r}
+			// The summary doesn't show them, and they can be long.
+			svc.Last.Vulnerabilities = nil
 			services[place] = svc
 		}
 		svc.Total++

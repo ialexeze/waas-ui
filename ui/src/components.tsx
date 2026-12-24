@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { Delivery, ServiceSummary, Status, Summary } from "./api";
+import { Vulnerabilities } from "./Vulnerabilities";
 import { ago, duration, firstLine, percent, when } from "./format";
 
 const statusLabel: Record<Status, string> = { success: "Succeeded", failure: "Failed", cancelled: "Cancelled" };
@@ -161,6 +162,7 @@ export function Current({ rows, onService }: { rows: Delivery[]; onService: (s: 
                         <div className="muted small" title={when(d.at)}>
                           {ago(d.at)}
                         </div>
+                        <Vulnerabilities d={d} />
                       </>
                     ) : (
                       <span className="muted">–</span>
@@ -234,6 +236,7 @@ export function Deliveries({ rows, pager, onService }: { rows: Delivery[]; pager
             <th>Environment</th>
             <th>Status</th>
             <th>Image</th>
+            <th>Vulnerabilities</th>
             <th>Commit</th>
             <th className="num">Took</th>
             <th>By</th>
@@ -256,6 +259,14 @@ export function Deliveries({ rows, pager, onService }: { rows: Delivery[]; pager
               </td>
               <td>
                 <code>{d.image_tag || "–"}</code>
+              </td>
+              <td>
+                <Vulnerabilities d={d} />
+                {!d.vulnerabilities?.length && (
+                  <span className="muted" title="None reported: nothing found, or not scanned">
+                    –
+                  </span>
+                )}
               </td>
               <td className="wide">
                 <Commit d={d} />

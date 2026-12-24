@@ -45,13 +45,14 @@ CREATE TABLE IF NOT EXISTS deliveries (
 	received_at      timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE deliveries DROP COLUMN IF EXISTS service_type;
+ALTER TABLE deliveries ADD COLUMN IF NOT EXISTS vulnerabilities jsonb;
 CREATE INDEX IF NOT EXISTS deliveries_at ON deliveries (at DESC);
 CREATE INDEX IF NOT EXISTS deliveries_place ON deliveries (environment, service, at DESC);
 `
 
 // columns are the columns a Record is read from, in scan order.
 const columns = `id, at, environment, service, status, outcome, duration_seconds,
-	commit_hash, commit_author, commit_message, run_url, image_tag, run_id, triggered_by, written_by`
+	commit_hash, commit_author, commit_message, run_url, image_tag, run_id, triggered_by, written_by, vulnerabilities`
 
 // Open connects to the database at url and creates the table if it's
 // missing.
@@ -73,10 +74,10 @@ func (p *Postgres) Close() { p.pool.Close() }
 func (p *Postgres) Add(ctx context.Context, r Record) (Record, error) {
 	d := r.Delivery
 	err := p.pool.QueryRow(ctx, `INSERT INTO deliveries (at, environment, service, status, outcome,
-		duration_seconds, commit_hash, commit_author, commit_message, run_url, image_tag, run_id, triggered_by, written_by)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) RETURNING id`,
+		duration_seconds, commit_hash, commit_author, commit_message, run_url, image_tag, run_id, triggered_by, written_by, vulnerabilities)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15) RETURNING id`,
 		r.At, d.Environment, d.Service, d.Status, d.Outcome, d.Duration, d.Commit, d.Author,
-		d.Message, d.RunURL, d.ImageTag, d.RunID, d.TriggeredBy, r.WrittenBy).Scan(&r.ID)
+		d.Message, d.RunURL, d.ImageTag, d.RunID, d.TriggeredBy, r.WrittenBy, d.Vulnerabilities).Scan(&r.ID)
 	if err != nil {
 		return Record{}, fmt.Errorf("storing the delivery: %w", err)
 	}
@@ -155,7 +156,7 @@ func (p *Postgres) query(ctx context.Context, q string, args ...any) ([]Record, 
 		var r Record
 		d := &r.Delivery
 		err := row.Scan(&r.ID, &r.At, &d.Environment, &d.Service, &d.Status, &d.Outcome, &d.Duration,
-			&d.Commit, &d.Author, &d.Message, &d.RunURL, &d.ImageTag, &d.RunID, &d.TriggeredBy, &r.WrittenBy)
+			&d.Commit, &d.Author, &d.Message, &d.RunURL, &d.ImageTag, &d.RunID, &d.TriggeredBy, &r.WrittenBy, &d.Vulnerabilities)
 		r.At = r.At.UTC()
 		return r, err
 	})

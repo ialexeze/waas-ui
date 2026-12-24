@@ -24,4 +24,28 @@ type Delivery struct {
 	// RunID is the CI's id of the run.
 	RunID       string `json:"run_id"`
 	TriggeredBy string `json:"triggered_by"`
+	// Vulnerabilities are the image scan's findings; none when nothing was
+	// found or no image was scanned.
+	Vulnerabilities []Finding `json:"vulnerabilities,omitempty"`
+}
+
+// Finding is a violation of the policy's image_scan rule.
+type Finding struct {
+	Rule string `json:"rule"`
+	// OnViolation is warn or deny.
+	OnViolation     string          `json:"on_violation"`
+	Message         string          `json:"message"`
+	Vulnerabilities []Vulnerability `json:"vulnerabilities,omitempty"`
+}
+
+// Vulnerability is one that the scan found.
+type Vulnerability struct {
+	ID        string `json:"id"`
+	Package   string `json:"package"`
+	Installed string `json:"installed"`
+	// Fixed is the version that fixes it; "" none yet.
+	Fixed    string `json:"fixed,omitempty"`
+	Severity string `json:"severity"`
+	// URL is its advisory; "" none.
+	URL string `json:"url,omitempty"`
 }

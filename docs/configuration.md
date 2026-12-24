@@ -112,7 +112,7 @@ A key, when set, is sent instead of a token.
 
 | | |
 | --- | --- |
-| `POST /api/record` | Records a delivery, as `waas deliver` sends it. `environment`, `service` and `status` (`success`, `failure` or `cancelled`) are required. It answers with the record and `url`, this UI's page for the service in its environment, at the address the request came to (`X-Forwarded-Proto` and `X-Forwarded-Host` behind a proxy), which `waas deliver` links. Write-only: the one path pipelines need, so it can skip the guard in front of reading (see the chart's `ingress.record`) |
+| `POST /api/record` | Records a delivery, as `waas deliver` sends it. `environment`, `service` and `status` (`success`, `failure` or `cancelled`) are required. `vulnerabilities`, the image scan's findings, is optional. A record is at most 4 MiB. It answers with the record and `url`, this UI's page for the service in its environment, at the address the request came to (`X-Forwarded-Proto` and `X-Forwarded-Host` behind a proxy), which `waas deliver` links. Write-only: the one path pipelines need, so it can skip the guard in front of reading (see the chart's `ingress.record`) |
 | `GET /api/deliveries` | Deliveries, newest first. `environment`, `service`, `status`, `since` (`24h`, `7d`, `30d` by default, or `all`), `limit` (500 by default) and `offset` (how many of the newest to skip: a page's start); `q` searches the service, environment, who triggered it and the commit, any part, in any case. `X-Total-Count` is how many match, every page |
 | `GET /api/summary` | Counts, success rate, average duration, deliveries per day and per service, for the same filters |
 | `GET /api/current` | Each environment's latest successful delivery of each service |

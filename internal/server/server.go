@@ -66,8 +66,9 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request) {
 var Statuses = []string{"success", "failure", "cancelled"}
 
 const (
-	// maxBody is the largest delivery accepted, in bytes.
-	maxBody = 64 << 10
+	// maxBody is the largest delivery accepted, in bytes: room for the
+	// thousands of vulnerabilities an old base image can have.
+	maxBody = 4 << 20
 	// defaultLimit and maxLimit bound how many deliveries a list holds.
 	defaultLimit, maxLimit = 500, 5000
 )
